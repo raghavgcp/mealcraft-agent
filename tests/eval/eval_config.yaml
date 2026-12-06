@@ -1,0 +1,20 @@
+metrics_to_run:
+  - custom_response_quality
+  - policy_and_pii_compliance
+  - agent_turn_count
+
+custom_metrics:
+  # Local LLM-as-judge (see response_quality.py). Runs via ADC or GEMINI_API_KEY.
+  - name: custom_response_quality
+    custom_function_file: response_quality.py
+
+  # Deterministic policy, allergen safety, and PII-leak regression check.
+  - name: policy_and_pii_compliance
+    custom_function_file: policy_metrics.py
+
+  # Track multi-agent trajectory turn count.
+  - name: agent_turn_count
+    custom_function: |
+      def evaluate(instance):
+          turns = (instance.get("agent_data") or {}).get("turns", [])
+          return {'score': len(turns)}
